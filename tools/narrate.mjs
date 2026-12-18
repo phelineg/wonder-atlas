@@ -29,6 +29,11 @@ function valid(audio) {
   return audio.length>512 && (audio.toString('ascii',0,3)==='ID3' || (audio[0]===255 && (audio[1]&224)===224))
 }
 const cached=clip=>fs.existsSync(clip.file) && valid(fs.readFileSync(clip.file))
+if (mode==='estimate' && process.argv[3]==='--json') {
+  const remaining=all.filter(c=>!cached(c))
+  console.log(JSON.stringify({total:all.length,remaining:remaining.length,credits:credits(remaining)}))
+  process.exit(0)
+}
 for (const {name,clips} of library) console.log(name,clips.length,'clips /',characters(clips),'characters / ~'+credits(clips),'credits')
 console.log('All:',all.length,'clips /',characters(all),'characters / ~'+credits(all),'credits')
 console.log('Three previews: ~'+credits(previews),'credits, included in total. Custom voice rates may cost more.')

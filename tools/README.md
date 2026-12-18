@@ -8,7 +8,7 @@ The recordings use a base speed of 0.92. Both the preview and app play French ab
 
 ## After reviewing the voices
 
-On Windows, **Record all voices.cmd** shows the estimate, asks before spending credits, and prompts privately for the key. It builds the offline bundles once all clips are available. Publishing is a separate step.
+On Windows, double-click **Record all voices.cmd** to open the recording dialog. Check the estimated cost, paste the key into the masked field and select **Record voices**. The key stays in process memory for this run. The window shows progress and stays open on errors. You can stop and resume with the same launcher. Once the recordings are complete, it builds the offline bundles locally. Publishing is a separate step.
 
 For a complete recording session, set `ELEVENLABS_API_KEY` privately in the current process. Run `node tools/narrate.mjs generate --confirm-full` only after checking the estimate and credit cap. This spends credits. Run it again to resume. Completed clips are reused by the hash of the voice ID, format, settings and text. If a network failure interrupted a paid request, check the provider history before repeating it.
 
