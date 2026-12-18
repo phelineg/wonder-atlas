@@ -1,8 +1,9 @@
 import {recordings} from './recordings.js'
 
-// The offline worker downloads one indexed bundle per language. Only the
-// selected language needs to be held in memory while the app is running.
-let bundle, player, src, sequence = 0
+// All three narrators were recorded at 0.92. Keep the masters reusable.
+export const voiceRate = code => code === 'fr' ? 0.97 / 0.92 : 1
+
+let bundle, player, src, context, source, sequence = 0
 
 export function prepareVoice(code) {
   const entry = recordings[code]
@@ -24,6 +25,12 @@ export function prepareVoice(code) {
 
 export function stopClip() {
   sequence++
+  if (source) {
+    source.onended = null
+    source.stop()
+    source.disconnect()
+    source = null
+  }
   if (player) {
     player.onended = player.onerror = null
     player.pause()
@@ -52,12 +59,42 @@ export async function playClip(code, message, fallback) {
       if (token !== sequence) return
       if (!spans.length) return stopClip()
       const [start,end] = spans.shift()
+      const clip = data.slice(start,end,'audio/mpeg')
       if (src) URL.revokeObjectURL(src)
-      src = URL.createObjectURL(data.slice(start,end,'audio/mpeg'))
+      const url = src = URL.createObjectURL(clip)
+      // Some media players reject blob URLs. Decode those clips directly
+      // before falling back to the device's text-to-speech engine.
+      async function decode() {
+        if (token !== sequence || src !== url) return
+        player.onerror = player.onended = null
+        URL.revokeObjectURL(url)
+        src = null
+        try {
+          const AudioEngine = window.AudioContext || window.webkitAudioContext
+          if (!AudioEngine) return fail()
+          context ??= new AudioEngine()
+          if (context.state !== 'running') await context.resume()
+          const buffer = await context.decodeAudioData(await clip.arrayBuffer())
+          if (token !== sequence) return
+          source = context.createBufferSource()
+          source.buffer = buffer
+          source.playbackRate.value = voiceRate(code)
+          source.connect(context.destination)
+          source.onended = () => {
+            source.disconnect()
+            source = null
+            next()
+          }
+          source.start()
+        } catch { fail() }
+      }
       player.onended = next
-      player.onerror = fail
-      player.src = src
-      player.play().catch(fail)
+      player.onerror = decode
+      player.defaultPlaybackRate = voiceRate(code)
+      player.src = url
+      player.preservesPitch = true
+      player.playbackRate = player.defaultPlaybackRate
+      player.play().catch(decode)
     }
     next()
   } catch { fail() }

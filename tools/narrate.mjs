@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {createHash} from 'node:crypto'
+import {voiceRate} from '../docs/narrator.js'
 import {script,voices} from './script.mjs'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
@@ -34,6 +35,7 @@ console.log('Three previews: ~'+credits(previews),'credits, included in total. C
 const pending=(mode==='preview'?previews:all).filter(c=>!cached(c))
 console.log('Remaining at standard API rates: ~'+credits(pending)+' credits')
 if (mode==='estimate') process.exit(0)
+if (mode==='preview' && process.argv[3]==='--check') process.exit(pending.length ? 2 : 0)
 
 async function record(clip,key) {
   const url='https://api.elevenlabs.io/v1/text-to-speech/'+clip.id+'?output_format='+format
@@ -54,8 +56,8 @@ async function record(clip,key) {
 
 function writePreview() {
   const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;')
-  const rows=previews.map(c=>'<section lang="'+c.code+'"><h2>'+c.name+' <small>'+c.code.toUpperCase()+'</small></h2><p>'+escape(c.body.text)+'</p><audio controls src="'+c.hash+'.mp3"></audio></section>')
-  fs.writeFileSync(folder+'/preview.html','<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wonder Atlas · Earth</title><style>body{background:#f8f7f2;color:#193e41;font:18px/1.5 Georgia;max-width:680px;margin:4vh auto;padding:0 20px}section{border-top:1px solid #bec9c3;padding:10px 0 22px}audio{width:100%}small{font:13px system-ui;color:#926132}h2{margin-bottom:0}p{margin-top:5px}</style><h1>Wonder Atlas · Earth</h1>'+rows.join(''))
+  const rows=previews.map(c=>'<section lang="'+c.code+'"><h2>'+c.name+' <small>'+c.code.toUpperCase()+'</small></h2><p>'+escape(c.body.text)+'</p><audio controls data-rate="'+voiceRate(c.code)+'" src="'+c.hash+'.mp3"></audio></section>')
+  fs.writeFileSync(folder+'/preview.html','<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wonder Atlas · Earth</title><style>body{background:#f8f7f2;color:#193e41;font:18px/1.5 Georgia;max-width:680px;margin:4vh auto;padding:0 20px}section{border-top:1px solid #bec9c3;padding:10px 0 22px}audio{width:100%}small{font:13px system-ui;color:#926132}h2{margin-bottom:0}p{margin-top:5px}</style><h1>Wonder Atlas · Earth</h1>'+rows.join('')+'<script>for(const audio of document.querySelectorAll("audio")){audio.preservesPitch=true;audio.defaultPlaybackRate=audio.playbackRate=Number(audio.dataset.rate)}</script>')
 }
 
 function pack() {

@@ -4,7 +4,11 @@ Run `node tools/narrate.mjs estimate` with Node 22.14 or newer. This lists the n
 
 On Windows, double-click **Preview voices.cmd** in the project folder. This prompts for a masked key in a temporary process and opens a local listening page after generating up to three Earth clips. The preview, clips and partial downloads stay in the ignored `.qa/narration/` directory. Only the scripts and voice IDs belong in source control. Keep the key out of the repository, including any env files.
 
+The recordings use a base speed of 0.92. Both the preview and app play French about 5.4% faster with pitch preservation. English and Swedish play at the recorded speed.
+
 ## After reviewing the voices
+
+On Windows, **Record all voices.cmd** shows the estimate, asks before spending credits, and prompts privately for the key. It builds the offline bundles once all clips are available. Publishing is a separate step.
 
 For a complete recording session, set `ELEVENLABS_API_KEY` privately in the current process. Run `node tools/narrate.mjs generate --confirm-full` only after checking the estimate and credit cap. This spends credits. Run it again to resume. Completed clips are reused by the hash of the voice ID, format, settings and text. If a network failure interrupted a paid request, check the provider history before repeating it.
 

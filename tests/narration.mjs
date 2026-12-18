@@ -54,9 +54,10 @@ try {
     assert.equal(worker.split(pack.file).length,2)
   }
   globalThis.fetch=async file=>new Response(fs.readFileSync(path.join(temp,'docs',file)))
+  const rates=[]
   let plays=0,fallbacks=0
   globalThis.window=globalThis
-  globalThis.Audio=class { pause() {} async play() {plays++;queueMicrotask(()=>this.onended?.())} }
+  globalThis.Audio=class { pause() {} async play() {assert(this.preservesPitch); rates.push(this.playbackRate);plays++;queueMicrotask(()=>this.onended?.())} }
   const {playClip,stopClip}=await import(pathToFileURL(path.join(temp,'docs/narrator.js')))
   const fallback=()=>fallbacks++
   const pending=playClip('en',script(0).sample,fallback)
@@ -71,6 +72,7 @@ try {
   await new Promise(resolve=>setImmediate(resolve))
   await playClip('en','missing',fallback)
   assert.equal(plays,5)
+  assert.deepEqual(rates,[1,0.97/0.92,1,1,1])
   assert.equal(fallbacks,1)
   console.log('Verified preview, reuse, '+total+' mock clips, packing, playback, cancellation and fallback')
 } finally {
