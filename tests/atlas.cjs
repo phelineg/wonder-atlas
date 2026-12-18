@@ -4,7 +4,7 @@ const {chromium,webkit} = require('playwright-core')
 const http = require('node:http')
 const path = require('node:path')
 const base = process.argv[2] || 'http://127.0.0.1:4217/wonder-atlas/'
-const types = {js:'text/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml',webmanifest:'application/manifest+json',woff2:'font/woff2',webp:'image/webp',png:'image/png'}
+const types = {bin:'application/octet-stream',js:'text/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml',webmanifest:'application/manifest+json',woff2:'font/woff2',webp:'image/webp',png:'image/png'}
 const local = http.createServer((req,res)=>{
  const file = req.url==='/wonder-atlas/'?'/wonder-atlas/index.html':req.url
  const type = types[path.extname(file).slice(1)]

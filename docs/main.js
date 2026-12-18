@@ -2,7 +2,10 @@ import {elements} from './elements.js'
 import {dinosaurs,layers,eruption,discoveries,reconstructions,volcanoPhotos} from './topics.js'
 import {icon} from './icons.js'
 import {animate} from './lava.js'
-import {createGuide,covers,labels} from './guide.js'
+import {createGuide,covers} from './guide.js'
+
+import {words} from './words.js'
+import {playClip,stopClip,prepareVoice} from './narrator.js'
 
 const root = document.querySelector('#atlas')
 const modal = document.querySelector('#detail')
@@ -12,56 +15,31 @@ const load = (k,fallback) => {
   try { return JSON.parse(localStorage.getItem('wonder-'+k)) ?? fallback } catch { return fallback }
 }
 let lang = load('language',0)
+prepareVoice(locales[lang].slice(0,2))
 let sound = load('sound',true)
 const saved = new Set(load('favourites',[]))
 let fact = 0, step = 0, mode = 'layers', timer, zoom = false, filter = 'all'
 let showBones = false
 let page, current, stopAnimation, utterance
-const words = {
-  ...labels,
-  field:'Photos|Photos|Foton', animal:'Life reconstruction|Reconstitution|Rekonstruktion',
-  skeleton:'Skeleton|Squelette|Skelett', skull:'Skull|Crâne|Skalle',
-  museum:'Museum displays can include casts and reconstructed bones.|Les musées exposent aussi des moulages et des os reconstitués.|Museer visar även avgjutningar och rekonstruerade ben.',
-  enlarge:'Enlarge image|Agrandir l’image|Förstora bilden',
-  model:'Illustrated cross-section|Coupe illustrée|Illustration i genomskärning',
-  home:'Home|Accueil|Hem', favourites:'Favourites|Favoris|Favoriter',
-  empty:'Tap a heart to save a discovery here.|Touche un cœur pour garder ta découverte ici.|Tryck på ett hjärta för att spara din upptäckt här.',
-  title:'What will we explore?|On explore quoi ?|Vad ska vi utforska?',
-  elements:'Elements|Éléments|Grundämnen', volcano:'Volcanoes|Volcans|Vulkaner', dinos:'Dinosaurs|Dinosaures|Dinosaurier',
-  table:'Periodic table|Tableau périodique|Periodiska systemet',
-  question:'What is an element?|C’est quoi, un élément ?|Vad är ett grundämne?',
-  explain:'Everything around you is made of tiny atoms. An element has just one kind of atom. Pure gold has only gold atoms. Water has two kinds of atoms, hydrogen and oxygen. Can you find H and O?|Tout autour de toi est fait de minuscules atomes. Un élément contient une seule sorte d’atomes. L’or pur ne contient que des atomes d’or. Dans l’eau, il y a deux sortes d’atomes, l’hydrogène et l’oxygène. Peux-tu trouver H et O ?|Allt omkring dig är gjort av små atomer. Ett grundämne har bara en sorts atomer. Rent guld har bara guldatomer. I vatten finns två sorters atomer, väte och syre. Kan du hitta H och O?',
-  fact:'Did you know?|Le savais-tu ?|Visste du?',
-  shuffle:'Another fact|Une autre idée|Nästa fakta', listen:'Listen|Écouter|Lyssna',
-  sound:'Read aloud automatically|Lecture automatique|Läs upp automatiskt',
-  lang:'Language|Langue|Språk',close:'Close|Fermer|Stäng', next:'Next|Suite|Nästa',back:'Previous|Précédent|Föregående',
-  gas:'Gas|Gaz|Gas',solid:'Solid|Solide|Fast',liquid:'Liquid|Liquide|Flytande',unknown:'Uncertain|Incertain|Osäkert',
-  fire:'Flammable|Inflammable|Brandfarligt',danger:'Danger|Danger|Fara',radio:'Radioactive|Radioactif|Radioaktivt',
-  rare:'Rare|Rare|Sällsynt',lab:'Lab-made|En laboratoire|Framställt i labb',
-  metal:'Metals|Métaux|Metaller',semi:'Metalloids|Métalloïdes|Halvmetaller',other:'Other nonmetals|Autres non-métaux|Övriga icke-metaller',noble:'Noble gases|Gaz nobles|Ädelgaser',
-  zoom:'Larger squares|Agrandir|Förstora',small:'Smaller squares|Réduire|Förminska',
-  photos:'In pictures|En images|I bilder',all:'All|Tous|Alla',leaf:'Herbivore|Herbivore|Växtätare',meat:'Carnivore|Carnivore|Köttätare',
-  fish:'Fish eater|Piscivore|Fiskätare',america:'North America|Amérique du Nord|Nordamerika',west:'North America & Europe|Amérique du Nord et Europe|Nordamerika och Europa',
-  asia:'Asia|Asie|Asien',africa:'North Africa|Afrique du Nord|Nordafrika',cret:'Cretaceous|Crétacé|Krita',jur:'Jurassic|Jurassique|Jura',
-  layers:'Inside|À l’intérieur|Inuti',eruption:'Eruption|Éruption|Utbrott',
-  play:'Play|Lecture|Spela',pause:'Pause|Pause|Paus',repeat:'Replay|Revoir|Igen',
-  room:'At room temperature. Symbols show selected properties of pure elements.|À température ambiante. Les icônes indiquent certaines propriétés des éléments purs.|Vid rumstemperatur. Symbolerna visar några egenskaper hos rena grundämnen.',
-  protons:'protons|protons|protoner',
-  note:'The colours are imagined. Lengths are approximate.|Les couleurs sont imaginées. Les longueurs sont approximatives.|Färgerna är påhittade. Längderna är ungefärliga.'
-}
 const t = s => (words[s] || s).split('|')[lang] || s
 const creditsLink = () => `<button class="credits-link" data-do="credits">${t('credit')}</button>`
 const topics = ['elements','volcano','dinos',...Object.keys(covers)]
 const button = (action,symbol,label,extra='',filled=false) =>
   `<button class="round" data-do="${action}" aria-label="${t(label)}" ${extra}>${icon(symbol,filled)}</button>`
-const listen = () => 'speechSynthesis' in window ? button('listen','sound','listen') : ''
+const listen = () => ('speechSynthesis' in window || window.Audio) ? button('listen','sound','listen') : ''
 const guide = createGuide({t,button,listen,read,render,openDialog,saved,save})
 function hush() {
+  stopClip()
   window.speechSynthesis?.cancel()
 }
 function read(text,manual=false) {
   hush()
-  if ((!sound && !manual) || !window.speechSynthesis) return
+  if (!sound && !manual) return
+  const fallback = () => deviceVoice(Array.isArray(text) ? text.join(' ') : text)
+  playClip(locales[lang].slice(0,2),text,fallback)
+}
+function deviceVoice(text) {
+  if (!window.speechSynthesis) return
   utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = locales[lang]
   const voices = speechSynthesis.getVoices()
@@ -80,7 +58,7 @@ function header() {
       <label class="pill">${icon('globe')}${['EN','FR','SV'][lang]}${icon('down')}
         <select aria-label="${t('lang')}">${['English','Français','Svenska'].map((l,i)=>`<option value="${i}" ${lang===i?'selected':''}>${l}</option>`).join('')}</select>
       </label>
-      ${'speechSynthesis' in window?button('sound',sound?'sound':'muted','sound',`aria-pressed="${sound}"`):''}
+      ${('speechSynthesis' in window || window.Audio)?button('sound',sound?'sound':'muted','sound',`aria-pressed="${sound}"`):''}
     </nav></header>`
 }
 function home() {
@@ -244,6 +222,7 @@ window.addEventListener('hashchange',route)
 document.addEventListener('change',e=>{
   if (e.target.matches('select')) {
     lang = +e.target.value
+    prepareVoice(locales[lang].slice(0,2))
     save('language',lang)
     stop()
     render()

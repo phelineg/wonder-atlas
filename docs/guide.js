@@ -171,7 +171,7 @@ export function createGuide({t,button,listen,read,render,openDialog,saved,save})
         index=+key.slice(5)
         answers=null
         render()
-        read(t('rightAnswer')+' '+speech())
+        read([t('rightAnswer'), speech()])
       }
       return true
     } else if (['makeRain','explore','compare','nextPhoto'].includes(key)) {

@@ -1,8 +1,8 @@
 const prefix = 'wonder-atlas-' + self.registration.scope + '-'
-const version = prefix+'3'
+const version = prefix+'4'
 const files = [
   './','index.html','manifest.webmanifest','style.css','main.js','elements.js','topics.js','icons.js','lava.js',
-  'guide.js','guide.css','field-notes.js','lake.js','credits.js',
+  'guide.js','guide.css','field-notes.js','lake.js','credits.js','words.js','narrator.js','recordings.js',
   ...('sun mercury venus earth mars jupiter saturn uranus neptune moon '+
       'cloud rain storm snow fog rainbow tornado lake '+
       'egg caterpillar chrysalis emerge monarch spawn tadpole legs froglet frog '+
