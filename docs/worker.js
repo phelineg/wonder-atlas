@@ -1,6 +1,7 @@
 const prefix = 'wonder-atlas-' + self.registration.scope + '-'
-const version = prefix+'4'
+const version = prefix+'voice-d1b482f0755d17c9f209'
 const files = [
+  ...["voice-en-ccb387cae14387f49a7a.bin","voice-fr-da48046dac816953bd7c.bin","voice-sv-21c5a55d8b4d16fe6189.bin"], // audio bundles
   './','index.html','manifest.webmanifest','style.css','main.js','elements.js','topics.js','icons.js','lava.js',
   'guide.js','guide.css','field-notes.js','lake.js','credits.js','words.js','narrator.js','recordings.js',
   ...('sun mercury venus earth mars jupiter saturn uranus neptune moon '+

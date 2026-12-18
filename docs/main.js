@@ -184,7 +184,9 @@ function lessonText() {
 }
 function playStep(auto=false) {
   stop()
-  if (auto && step<eruption.length-1) timer = setTimeout(()=>{step++;playStep(true)},8500)
+  // Leave a pause after the longest recording (8.4 seconds in French).
+  const interval = sound && lang===1 ? 9500 : 8500
+  if (auto && step<eruption.length-1) timer = setTimeout(()=>{step++;playStep(true)},interval)
   render()
   read(lessonText())
 }

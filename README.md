@@ -4,6 +4,12 @@
 
 Explore elements, volcanoes, dinosaurs, the solar system, weather and life cycles in English, French and Swedish. On iPad, open the app in Safari and choose Share → Add to Home Screen. Let the first visit finish loading online to enable offline use.
 
+## Offline narration
+
+The app includes 700 recordings made with ElevenLabs. Gideon reads English, Justin Dore reads French and Bengt reads Swedish. The three audio bundles total about 68 MB. Open the app online before using it offline. If you have an older installed copy, let the update download and then close and reopen the app. A device voice can read a missing clip.
+
+Playback needs no API key. See the [recording instructions](tools/README.md) to update narration. Run `node tests/audio-release.cjs` with Chrome and playwright-core installed to check the packaged audio and offline playback. The test also accepts a deployed URL as its first argument.
+
 ## Development
 
 Serve `docs/` with a local HTTP server. No build step is needed. GitHub Pages publishes the contents of `docs/` from the `main` branch. Update the version in `docs/worker.js` when changing the files.
