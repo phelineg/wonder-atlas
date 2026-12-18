@@ -9,7 +9,7 @@ const local = http.createServer((req,res)=>{
  const file = req.url==='/wonder-atlas/'?'/wonder-atlas/index.html':req.url
  const type = types[path.extname(file).slice(1)]
  if(!type || !/^\/wonder-atlas\/(art\/)?[\w-]+\.\w+$/.test(file)) return res.writeHead(404).end()
- fs.readFile(path.join(__dirname,'../app',file),(err,data)=>{
+ fs.readFile(path.join(__dirname,'../docs',file.slice('/wonder-atlas/'.length)),(err,data)=>{
   if(err) return res.writeHead(404).end()
   res.writeHead(200,{'Content-Type':type}).end(data)
  })

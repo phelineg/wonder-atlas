@@ -1,8 +1,12 @@
 # Wonder Atlas
 
-[Open the app](https://phelineg.github.io/tchou-rex/wonder-atlas/)
+[Open the app](https://phelineg.github.io/wonder-atlas/)
 
-Serve `app/` with a local HTTP server and open `/wonder-atlas/`. No build step is needed. The Pages workflow publishes this subdirectory with the rest of the site. Update the version in the scoped service worker when changing the files. A separate cache and prefixed local settings keep the two apps independent.
+Explore elements, volcanoes, dinosaurs, the solar system, weather and life cycles in English, French and Swedish. On iPad, open the app in Safari and choose Share → Add to Home Screen. Let the first visit finish loading online to enable offline use.
+
+## Development
+
+Serve `docs/` with a local HTTP server. No build step is needed. GitHub Pages publishes the contents of `docs/` from the `main` branch. Update the version in `docs/worker.js` when changing the files.
 
 ## Science references
 
@@ -10,7 +14,7 @@ The short reading prompts are original summaries. For more detail see the [Royal
 
 ## Solar System, Weather and Life Cycles
 
-The new sections use 37 photographs, scientific composites and observation images. The [image register](../app/wonder-atlas/credits.js) supplies the in-app photo credits, source titles, authors and individual licences. Open any enlarged photograph or the photo credits at the bottom of a section for links to the source files and terms. Files are resized and converted to WebP for offline use. The water cycle uses an animated teaching model over Krzysztof Golik’s Lake Tekapo photograph.
+The new sections use 37 photographs, scientific composites and observation images. The [image register](docs/credits.js) supplies the in-app photo credits, source titles, authors and individual licences. Open any enlarged photograph or the photo credits at the bottom of a section for links to the source files and terms. Files are resized and converted to WebP for offline use. The water cycle uses an animated teaching model over Krzysztof Golik’s Lake Tekapo photograph.
 
 - [NASA Solar System overview](https://science.nasa.gov/learn/basics-of-space-flight/chapter1-2/) and [planetary ratios](https://nssdc.gsfc.nasa.gov/planetary/factsheet/planet_table_ratio.html) inform the planet comparisons. The comparison uses approximate equatorial diameter, compensating for photo margins and excluding rings. Distances and thumbnail sizes are illustrative. The Sun is an ultraviolet observation shown in false colour.
 - Weather explanations draw on the [USGS water cycle](https://water.usgs.gov/edu/watercycle-kids-adv.html), [National Weather Service lightning science](https://www.weather.gov/safety/lightning-science-overview) and [Met Office fog guide](https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/fog).
@@ -22,6 +26,6 @@ Run `node tests/atlas.cjs` with playwright-core and Chrome installed. Pass a dep
 
 The 17 illustrated elements use photographs of familiar objects, materials or scientific observations. The cover is a bismuth crystal photographed by [Chad Ajamian](https://commons.wikimedia.org/wiki/File:Rainbow_Bismuth_%28198159087%29.jpeg). The volcano gallery shows seven real landscapes and eruption details. The interactive cross-section is a schematic drawing. It illustrates the underground features that are hidden in a photograph.
 
-The dinosaur plates pair nine life reconstructions with photographs of museum displays or skull casts. The illustrations are interpretations based on fossil evidence. Colours are conjectural. The skeletons can include casts, reconstructed parts and material from other specimens. See the [complete image register](../app/wonder-atlas/credits.js) for the corresponding creators, filenames and reuse terms. The cover shows the Los Angeles Natural History Museum display photographed by Matthew Dillon.
+The dinosaur plates pair nine life reconstructions with photographs of museum displays or skull casts. The illustrations are interpretations based on fossil evidence. Colours are conjectural. The skeletons can include casts, reconstructed parts and material from other specimens. See the [complete image register](docs/credits.js) for the corresponding creators, filenames and reuse terms. The cover shows the Los Angeles Natural History Museum display photographed by Matthew Dillon.
 
 The globe mark, controls and geological section are original SVG drawings. The local Source Serif 4 and Source Sans 3 fonts include their SIL Open Font Licences in the art directory.
